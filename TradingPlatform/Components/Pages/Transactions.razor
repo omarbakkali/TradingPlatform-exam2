@@ -1,0 +1,9 @@
+@page "/transactions"
+@inject WalletService Service
+@inject UserSession Session
+@if (Session.UserId is null) { <p><a href="login">Connectez-vous</a></p> }
+else
+{
+<table class="table">@foreach (var t in list) { <tr><td>@t.Date</td><td>@t.Type</td><td>@t.Amount</td></tr> }</table>
+}
+@code { List<WalletTransaction> list = new(); protected override async Task OnInitializedAsync() { if (Session.UserId is int id) list = await Service.HistoryAsync(id); } }

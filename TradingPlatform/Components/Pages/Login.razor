@@ -1,0 +1,14 @@
+@page "/login"
+@inject AccountService Accounts
+@inject UserSession Session
+@inject NavigationManager Nav
+<input placeholder="Email" @bind="email" /> <input type="password" placeholder="Mot de passe (8+)" @bind="password" />
+<button class="btn btn-primary" @onclick="Send">Se connecter</button> <p>@message</p>
+@code {
+    string email = "", password = "", message = "";
+    async Task Send()
+    {
+        Session.UserId = await Accounts.LoginAsync(email.Trim(), password);
+        if (Session.UserId is null) message = "Échec : vérifiez les informations."; else Nav.NavigateTo("market");
+    }
+}

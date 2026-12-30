@@ -1,0 +1,29 @@
+@page "/market"
+@inject MarketDataService Data
+@inject TradingService Trading
+@inject UserSession Session
+@inject NavigationManager Nav
+@implements IAsyncDisposable
+<h2>Marché en direct</h2>
+<input type="number" min="0" @bind="qty" /> <span>@message</span>
+<table class="table">
+@foreach (var a in assets)
+{
+    <tr><td>@a.Symbol</td><td>@a.Name</td><td>@a.Price</td>
+    <td><button @onclick="() => Trade(a.Id, true)">Acheter</button> <button @onclick="() => Trade(a.Id, false)">Vendre</button></td></tr>
+}
+</table>
+@code {
+    List<Asset> assets = new(); HubConnection? hub; decimal qty = 1; string message = "";
+    protected override async Task OnInitializedAsync() => assets = await Data.AssetsAsync();
+    protected override async Task OnAfterRenderAsync(bool first)
+    {
+        if (!first) return;
+        hub = new HubConnectionBuilder().WithUrl(Nav.ToAbsoluteUri("/hubs/market")).WithAutomaticReconnect().Build();
+        hub.On("PricesUpdated", () => InvokeAsync(async () => { assets = await Data.AssetsAsync(); StateHasChanged(); }));
+        await hub.StartAsync();
+    }
+    async Task Trade(int id, bool buy) =>
+        message = Session.UserId is int u ? await Trading.TradeAsync(u, id, qty, buy) : "Connectez-vous.";
+    public async ValueTask DisposeAsync() { if (hub != null) await hub.DisposeAsync(); }
+}

@@ -1,0 +1,16 @@
+@page "/deposit"
+@inject WalletService Service
+@inject UserSession Session
+@if (Session.UserId is null) { <p><a href="login">Connectez-vous</a></p> }
+else
+{
+<input type="number" min="0" @bind="amount" />
+<button class="btn btn-primary" @onclick="Send">Déposer</button> <p>@message</p>
+}
+@code {
+    decimal amount; string message = "";
+    async Task Send()
+    {
+        if (Session.UserId is int id) message = amount > 0 ? await Service.MoveAsync(id, amount) : "Montant invalide.";
+    }
+}

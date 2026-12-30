@@ -1,0 +1,10 @@
+@page "/dashboard"
+@inject TradingService Service
+@inject UserSession Session
+@if (Session.UserId is null) { <p><a href="login">Connectez-vous</a></p> }
+else
+{
+<h2>Mes ordres</h2>
+<table class="table">@foreach (var o in list) { <tr><td>@o.Date</td><td>@o.Side</td><td>@o.AssetId</td><td>@o.Quantity</td><td>@o.Price</td></tr> }</table>
+}
+@code { List<Order> list = new(); protected override async Task OnInitializedAsync() { if (Session.UserId is int id) list = await Service.OrdersAsync(id); } }

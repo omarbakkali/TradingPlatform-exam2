@@ -1,0 +1,9 @@
+@page "/wallet"
+@inject WalletService Service
+@inject UserSession Session
+@if (Session.UserId is null) { <p><a href="login">Connectez-vous</a></p> }
+else
+{
+<h2>Solde : @balance</h2>
+}
+@code { decimal balance; protected override async Task OnInitializedAsync() { if (Session.UserId is int id) balance = await Service.BalanceAsync(id); } }
