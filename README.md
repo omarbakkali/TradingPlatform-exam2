@@ -1,0 +1,1 @@
+# TradingPlatform-exam2
